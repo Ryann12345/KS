@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, QDate, pyqtSignal
 from PyQt5.QtGui import QFont, QRegExpValidator
 from PyQt5.QtCore import QRegExp
-from config import COLORS, FONTS, DATE_FORMAT
+from config import COLORS, FONTS, DATE_FORMAT, QT_DATE_FORMAT
 from data_manager import Exam
 
 
@@ -231,7 +231,7 @@ class ExamDialog(QDialog):
         if self._exam:
             self.name_input.setText(self._exam.name)
             self.subject_input.setText(self._exam.subject)
-            exam_date = QDate.fromString(self._exam.date, DATE_FORMAT)
+            exam_date = QDate.fromString(self._exam.date, QT_DATE_FORMAT)
             if exam_date.isValid():
                 self.date_input.setDate(exam_date)
             self.score_input.setValue(self._exam.target_score)
@@ -276,7 +276,7 @@ class ExamDialog(QDialog):
         exam_data = {
             "name": self.name_input.text().strip(),
             "subject": self.subject_input.text().strip(),
-            "date": self.date_input.date().toString(DATE_FORMAT),
+            "date": self.date_input.date().toString(QT_DATE_FORMAT),
             "target_score": self.score_input.value(),
             "notes": self.notes_input.toPlainText().strip()
         }

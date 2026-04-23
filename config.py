@@ -10,6 +10,7 @@ DATA_FILE = DATA_DIR / "data.json"
 
 DATE_FORMAT = "%Y-%m-%d"
 DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+QT_DATE_FORMAT = "yyyy-MM-dd"
 
 PRIORITY_MAP = {
     1: "低",
