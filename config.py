@@ -10,6 +10,7 @@ DATA_FILE = DATA_DIR / "data.json"
 
 DATE_FORMAT = "%Y-%m-%d"
 DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+QT_DATE_FORMAT = "yyyy-MM-dd"
 
 PRIORITY_MAP = {
     1: "低",
@@ -107,7 +108,11 @@ def get_exam_status(days_remaining):
         return "normal"
 
 def get_risk_level(exam, tasks):
-    days_remaining = get_days_remaining(exam.get("date"))
+    if hasattr(exam, "date"):
+        exam_date = exam.date
+    else:
+        exam_date = exam.get("date")
+    days_remaining = get_days_remaining(exam_date)
     if days_remaining is None or days_remaining < 0:
         return "none"
     
@@ -115,7 +120,12 @@ def get_risk_level(exam, tasks):
     if total_tasks == 0:
         return "none"
     
-    completed_tasks = sum(1 for t in tasks if t.get("completed", False))
+    def is_task_completed(task):
+        if hasattr(task, "completed"):
+            return task.completed
+        return task.get("completed", False)
+    
+    completed_tasks = sum(1 for t in tasks if is_task_completed(t))
     completion_rate = completed_tasks / total_tasks
     
     if days_remaining <= 3 and completion_rate < 0.3:
