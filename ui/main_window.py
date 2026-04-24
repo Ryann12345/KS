@@ -208,23 +208,18 @@ class MainWindow(QMainWindow):
         
         self._add_task_btn = QPushButton("+ 添加任务")
         self._add_task_btn.setCursor(Qt.PointingHandCursor)
-        self._add_task_btn.setEnabled(False)
         self._add_task_btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {COLORS['primary']};
                 color: {COLORS['white']};
                 border: none;
-                border-radius: 6px;
-                padding: 8px 16px;
+                border-radius: 8px;
+                padding: 10px 20px;
                 font-size: {FONTS['size_normal']}px;
                 font-weight: bold;
             }}
             QPushButton:hover {{
                 background-color: #3651d4;
-            }}
-            QPushButton:disabled {{
-                background-color: {COLORS['border']};
-                color: {COLORS['text_muted']};
             }}
         """)
         self._add_task_btn.clicked.connect(self._on_add_task)
@@ -387,8 +382,11 @@ class MainWindow(QMainWindow):
         if not self._selected_exam_id:
             self._exam_info_frame.hide()
             self._exam_title_label.setText("选择一个考试查看详情")
-            self._add_task_btn.setEnabled(False)
             self._tasks_empty.show()
+            self._tasks_empty.update_content(
+                "选择左侧考试开始复习",
+                "或点击「新建考试」添加你的第一个考试"
+            )
             self._tasks_count_label.setText("")
             return
         
@@ -406,7 +404,6 @@ class MainWindow(QMainWindow):
         tasks = self._data_manager.get_tasks_by_exam(self._selected_exam_id)
         
         self._exam_title_label.setText(exam.name)
-        self._add_task_btn.setEnabled(True)
         self._exam_info_frame.show()
         
         self._exam_subject_label.setText(f"📚 科目: {exam.subject}")
@@ -545,6 +542,19 @@ class MainWindow(QMainWindow):
     
     def _on_add_task(self):
         if not self._selected_exam_id:
+            exams = self._data_manager.get_all_exams()
+            if not exams:
+                QMessageBox.information(
+                    self,
+                    "提示",
+                    "请先创建一个考试，然后才能添加复习任务。\n\n点击左侧「新建考试」按钮开始吧！"
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    "提示",
+                    "请先在左侧选择一个考试，然后再添加任务。"
+                )
             return
         
         exam = self._data_manager.get_exam(self._selected_exam_id)
