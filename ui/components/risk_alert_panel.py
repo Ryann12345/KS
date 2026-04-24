@@ -19,8 +19,8 @@ class RiskAlertPanel(QFrame):
         self.setStyleSheet(f"""
             QFrame {{
                 background-color: {COLORS['card_bg']};
-                border: 1px solid {COLORS['border']};
-                border-radius: 10px;
+                border: none;
+                border-radius: 12px;
             }}
         """)
         

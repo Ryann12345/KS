@@ -74,3 +74,15 @@ class EmptyStateWidget(QWidget):
     def set_button_enabled(self, enabled: bool):
         if hasattr(self, 'action_button'):
             self.action_button.setEnabled(enabled)
+    
+    def update_content(self, title: str = None, description: str = None):
+        layout = self.layout()
+        if layout:
+            if title is not None:
+                title_label = layout.itemAt(2).widget() if layout.count() > 2 else None
+                if title_label and isinstance(title_label, QLabel):
+                    title_label.setText(title)
+            if description is not None:
+                desc_label = layout.itemAt(3).widget() if layout.count() > 3 else None
+                if desc_label and isinstance(desc_label, QLabel):
+                    desc_label.setText(description)
