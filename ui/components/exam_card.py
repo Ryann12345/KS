@@ -105,10 +105,12 @@ class ExamCard(QFrame):
         
         if self._is_selected:
             border_color = COLORS["primary"]
-            border_width = 2
+            border_width = 1
+            bg_brightness = 1.02
         else:
             border_color = COLORS["border"]
             border_width = 1
+            bg_brightness = 1.0
         
         if status == "expired":
             bg_color = COLORS["exam_card"]["expired"]
@@ -119,6 +121,8 @@ class ExamCard(QFrame):
         else:
             bg_color = COLORS["exam_card"]["normal"]
         
+        hover_border = COLORS["primary"] if not self._is_selected else border_color
+        
         self.setStyleSheet(f"""
             QFrame {{
                 background-color: {bg_color};
@@ -126,7 +130,7 @@ class ExamCard(QFrame):
                 border-radius: 10px;
             }}
             QFrame:hover {{
-                border-color: {COLORS['primary'] if not self._is_selected else border_color};
+                border-color: {hover_border};
             }}
         """)
     

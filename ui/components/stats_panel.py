@@ -24,60 +24,92 @@ class StatsPanel(QFrame):
         """)
         
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(20, 20, 20, 20)
-        main_layout.setSpacing(16)
+        main_layout.setContentsMargins(20, 16, 20, 20)
+        main_layout.setSpacing(12)
+        
+        header_layout = QHBoxLayout()
+        header_layout.setSpacing(8)
+        
+        icon_label = QLabel("📊")
+        icon_label.setStyleSheet("font-size: 18px;")
+        header_layout.addWidget(icon_label)
         
         title_label = QLabel("统计概览")
-        title_font = QFont(FONTS["family"], FONTS["size_large"])
+        title_font = QFont(FONTS["family"], FONTS["size_medium"])
         title_font.setBold(True)
         title_label.setFont(title_font)
         title_label.setStyleSheet(f"color: {COLORS['text']};")
-        main_layout.addWidget(title_label)
+        header_layout.addWidget(title_label)
         
-        stats_grid = QGridLayout()
-        stats_grid.setSpacing(12)
+        header_layout.addStretch()
         
-        self._exam_stat = self._create_stat_card("考试总数", "0", COLORS["primary"])
-        stats_grid.addWidget(self._exam_stat, 0, 0)
-        
-        self._active_exam_stat = self._create_stat_card("进行中", "0", COLORS["info"])
-        stats_grid.addWidget(self._active_exam_stat, 0, 1)
-        
-        self._task_stat = self._create_stat_card("任务总数", "0", COLORS["primary"])
-        stats_grid.addWidget(self._task_stat, 1, 0)
-        
-        self._completed_stat = self._create_stat_card("已完成", "0", COLORS["success"])
-        stats_grid.addWidget(self._completed_stat, 1, 1)
-        
-        self._pending_stat = self._create_stat_card("待完成", "0", COLORS["warning"])
-        stats_grid.addWidget(self._pending_stat, 2, 0)
-        
-        self._expired_stat = self._create_stat_card("已逾期", "0", COLORS["danger"])
-        stats_grid.addWidget(self._expired_stat, 2, 1)
-        
-        main_layout.addLayout(stats_grid)
+        main_layout.addLayout(header_layout)
         
         separator = QFrame()
         separator.setFrameShape(QFrame.HLine)
         separator.setStyleSheet(f"background-color: {COLORS['border']};")
+        separator.setFixedHeight(1)
         main_layout.addWidget(separator)
         
-        progress_title = QLabel("整体进度")
-        progress_title_font = QFont(FONTS["family"], FONTS["size_medium"])
-        progress_title_font.setBold(True)
-        progress_title.setFont(progress_title_font)
-        progress_title.setStyleSheet(f"color: {COLORS['text']};")
-        main_layout.addWidget(progress_title)
+        stats_grid = QGridLayout()
+        stats_grid.setSpacing(16)
+        
+        self._exam_stat = self._create_stat_item("考试", "0", COLORS["primary"])
+        stats_grid.addWidget(self._exam_stat, 0, 0)
+        
+        self._active_exam_stat = self._create_stat_item("进行中", "0", COLORS["info"])
+        stats_grid.addWidget(self._active_exam_stat, 0, 1)
+        
+        self._task_stat = self._create_stat_item("任务", "0", COLORS["primary"])
+        stats_grid.addWidget(self._task_stat, 0, 2)
+        
+        self._completed_stat = self._create_stat_item("已完成", "0", COLORS["success"])
+        stats_grid.addWidget(self._completed_stat, 1, 0)
+        
+        self._pending_stat = self._create_stat_item("待完成", "0", COLORS["warning"])
+        stats_grid.addWidget(self._pending_stat, 1, 1)
+        
+        self._expired_stat = self._create_stat_item("已逾期", "0", COLORS["danger"])
+        stats_grid.addWidget(self._expired_stat, 1, 2)
+        
+        main_layout.addLayout(stats_grid)
+        
+        separator2 = QFrame()
+        separator2.setFrameShape(QFrame.HLine)
+        separator2.setStyleSheet(f"background-color: {COLORS['border']};")
+        separator2.setFixedHeight(1)
+        main_layout.addWidget(separator2)
         
         progress_layout = QVBoxLayout()
         progress_layout.setSpacing(8)
         
+        progress_header = QHBoxLayout()
+        progress_header.setSpacing(8)
+        
+        progress_title = QLabel("整体进度")
+        progress_title_font = QFont(FONTS["family"], FONTS["size_small"])
+        progress_title_font.setBold(True)
+        progress_title.setFont(progress_title_font)
+        progress_title.setStyleSheet(f"color: {COLORS['text']};")
+        progress_header.addWidget(progress_title)
+        
+        self._progress_percent_label = QLabel("0%")
+        progress_percent_font = QFont(FONTS["family"], FONTS["size_small"])
+        progress_percent_font.setBold(True)
+        self._progress_percent_label.setFont(progress_percent_font)
+        self._progress_percent_label.setStyleSheet(f"color: {COLORS['success']};")
+        progress_header.addWidget(self._progress_percent_label)
+        
+        progress_header.addStretch()
+        
+        progress_layout.addLayout(progress_header)
+        
         self._progress_bar_frame = QFrame()
-        self._progress_bar_frame.setFixedHeight(24)
+        self._progress_bar_frame.setFixedHeight(8)
         self._progress_bar_frame.setStyleSheet(f"""
             QFrame {{
                 background-color: {COLORS['light']};
-                border-radius: 12px;
+                border-radius: 4px;
             }}
         """)
         
@@ -85,16 +117,9 @@ class StatsPanel(QFrame):
         self._progress_fill.setStyleSheet(f"""
             QFrame {{
                 background-color: {COLORS['success']};
-                border-radius: 12px;
+                border-radius: 4px;
             }}
         """)
-        
-        self._progress_label = QLabel("0%")
-        self._progress_label.setAlignment(Qt.AlignCenter)
-        progress_label_font = QFont(FONTS["family"], FONTS["size_small"])
-        progress_label_font.setBold(True)
-        self._progress_label.setFont(progress_label_font)
-        self._progress_label.setStyleSheet(f"color: {COLORS['white']};")
         
         progress_layout.addWidget(self._progress_bar_frame)
         
@@ -102,7 +127,6 @@ class StatsPanel(QFrame):
         progress_text_font = QFont(FONTS["family"], FONTS["size_small"])
         self._progress_text.setFont(progress_text_font)
         self._progress_text.setStyleSheet(f"color: {COLORS['text_muted']};")
-        self._progress_text.setAlignment(Qt.AlignCenter)
         progress_layout.addWidget(self._progress_text)
         
         main_layout.addLayout(progress_layout)
@@ -111,19 +135,11 @@ class StatsPanel(QFrame):
         
         self.refresh()
     
-    def _create_stat_card(self, label: str, value: str, color: str) -> QFrame:
-        card = QFrame()
-        card.setStyleSheet(f"""
-            QFrame {{
-                background-color: {COLORS['light']};
-                border-radius: 8px;
-                padding: 8px;
-            }}
-        """)
-        
-        layout = QVBoxLayout(card)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(4)
+    def _create_stat_item(self, label: str, value: str, color: str) -> QWidget:
+        item = QWidget()
+        layout = QVBoxLayout(item)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(2)
         
         value_label = QLabel(value)
         value_font = QFont(FONTS["family"], FONTS["size_large"])
@@ -138,10 +154,10 @@ class StatsPanel(QFrame):
         label_label.setStyleSheet(f"color: {COLORS['text_muted']};")
         layout.addWidget(label_label)
         
-        return card
+        return item
     
-    def _update_stat_card(self, card: QFrame, value: str):
-        layout = card.layout()
+    def _update_stat_item(self, item: QWidget, value: str):
+        layout = item.layout()
         if layout and layout.count() > 0:
             value_label = layout.itemAt(0).widget()
             if value_label:
@@ -150,12 +166,12 @@ class StatsPanel(QFrame):
     def refresh(self):
         stats = self._data_manager.get_statistics()
         
-        self._update_stat_card(self._exam_stat, str(stats["total_exams"]))
-        self._update_stat_card(self._active_exam_stat, str(stats["active_exams"]))
-        self._update_stat_card(self._task_stat, str(stats["total_tasks"]))
-        self._update_stat_card(self._completed_stat, str(stats["completed_tasks"]))
-        self._update_stat_card(self._pending_stat, str(stats["pending_tasks"]))
-        self._update_stat_card(self._expired_stat, str(stats["expired_tasks"]))
+        self._update_stat_item(self._exam_stat, str(stats["total_exams"]))
+        self._update_stat_item(self._active_exam_stat, str(stats["active_exams"]))
+        self._update_stat_item(self._task_stat, str(stats["total_tasks"]))
+        self._update_stat_item(self._completed_stat, str(stats["completed_tasks"]))
+        self._update_stat_item(self._pending_stat, str(stats["pending_tasks"]))
+        self._update_stat_item(self._expired_stat, str(stats["expired_tasks"]))
         
         total_tasks = stats["total_tasks"]
         completed_tasks = stats["completed_tasks"]
@@ -167,29 +183,14 @@ class StatsPanel(QFrame):
             progress_percent = 0
             self._progress_text.setText("暂无任务")
         
-        self._progress_label.setText(f"{progress_percent}%")
+        self._progress_percent_label.setText(f"{progress_percent}%")
         
         bar_width = self._progress_bar_frame.width()
         if bar_width < 10:
-            bar_width = 200
+            bar_width = 250
         
         fill_width = int(bar_width * progress_percent / 100)
-        if fill_width < 24 and progress_percent > 0:
-            fill_width = 24
+        if fill_width < 8 and progress_percent > 0:
+            fill_width = 8
         
-        self._progress_fill.setFixedSize(fill_width, 24)
-        
-        label_width = self._progress_label.sizeHint().width()
-        if progress_percent > 20:
-            self._progress_label.setParent(self._progress_fill)
-            self._progress_label.setGeometry(
-                max(0, fill_width - label_width - 8), 0,
-                min(label_width, fill_width), 24
-            )
-            self._progress_label.setStyleSheet(f"color: {COLORS['white']};")
-        else:
-            self._progress_label.setParent(self._progress_bar_frame)
-            self._progress_label.setGeometry(
-                fill_width + 8, 0, label_width, 24
-            )
-            self._progress_label.setStyleSheet(f"color: {COLORS['text']};")
+        self._progress_fill.setFixedSize(fill_width, 8)
