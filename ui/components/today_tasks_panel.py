@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
-    QFrame, QScrollArea, QSizePolicy
+    QFrame, QScrollArea, QSizePolicy, QStackedWidget
 )
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QColor
@@ -21,24 +21,24 @@ class TodayTasksPanel(QFrame):
         self.setStyleSheet(f"""
             QFrame {{
                 background-color: {COLORS['card_bg']};
-                border: 1px solid {COLORS['border']};
-                border-radius: 10px;
+                border: none;
+                border-radius: 12px;
             }}
         """)
         
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(20, 20, 20, 20)
+        main_layout.setContentsMargins(16, 16, 16, 16)
         main_layout.setSpacing(12)
         
         header_layout = QHBoxLayout()
         header_layout.setSpacing(8)
         
         icon_label = QLabel("📅")
-        icon_label.setStyleSheet("font-size: 20px;")
+        icon_label.setStyleSheet("font-size: 18px;")
         header_layout.addWidget(icon_label)
         
         title_label = QLabel("今日任务")
-        title_font = QFont(FONTS["family"], FONTS["size_large"])
+        title_font = QFont(FONTS["family"], FONTS["size_medium"])
         title_font.setBold(True)
         title_label.setFont(title_font)
         title_label.setStyleSheet(f"color: {COLORS['text']};")
@@ -54,6 +54,15 @@ class TodayTasksPanel(QFrame):
         
         main_layout.addLayout(header_layout)
         
+        self._stack = QStackedWidget()
+        
+        self._empty_state = EmptyStateWidget(
+            "🎯",
+            "今天没有任务",
+            "添加一些任务到今天的计划中，开始你的复习之旅吧！"
+        )
+        self._stack.addWidget(self._empty_state)
+        
         self._scroll_area = QScrollArea()
         self._scroll_area.setWidgetResizable(True)
         self._scroll_area.setFrameShape(QFrame.NoFrame)
@@ -64,12 +73,12 @@ class TodayTasksPanel(QFrame):
             }}
             QScrollBar:vertical {{
                 background-color: transparent;
-                width: 8px;
+                width: 6px;
                 margin: 0px;
             }}
             QScrollBar::handle:vertical {{
                 background-color: {COLORS['border']};
-                border-radius: 4px;
+                border-radius: 3px;
                 min-height: 30px;
             }}
             QScrollBar::handle:vertical:hover {{
@@ -90,16 +99,9 @@ class TodayTasksPanel(QFrame):
         self._task_layout.setAlignment(Qt.AlignTop)
         
         self._scroll_area.setWidget(self._scroll_content)
-        main_layout.addWidget(self._scroll_area, 1)
+        self._stack.addWidget(self._scroll_area)
         
-        self._empty_state = EmptyStateWidget(
-            "🎯",
-            "今天没有任务",
-            "添加一些任务到今天的计划中，开始你的复习之旅吧！",
-            parent=self._scroll_content
-        )
-        self._empty_state.hide()
-        self._task_layout.addWidget(self._empty_state)
+        main_layout.addWidget(self._stack, 1)
         
         self.refresh()
     
@@ -114,14 +116,14 @@ class TodayTasksPanel(QFrame):
         
         if not today_tasks and not expired_tasks:
             self._count_label.hide()
-            self._empty_state.show()
+            self._stack.setCurrentWidget(self._empty_state)
             return
         
-        self._empty_state.hide()
+        self._stack.setCurrentWidget(self._scroll_area)
         
         if expired_tasks:
-            expired_header = QLabel(f"⚠️ 已逾期任务 ({len(expired_tasks)})")
-            expired_header_font = QFont(FONTS["family"], FONTS["size_medium"])
+            expired_header = QLabel(f"⚠️ 已逾期 ({len(expired_tasks)})")
+            expired_header_font = QFont(FONTS["family"], FONTS["size_small"])
             expired_header_font.setBold(True)
             expired_header.setFont(expired_header_font)
             expired_header.setStyleSheet(f"color: {COLORS['danger']};")
@@ -141,10 +143,11 @@ class TodayTasksPanel(QFrame):
                 separator = QFrame()
                 separator.setFrameShape(QFrame.HLine)
                 separator.setStyleSheet(f"background-color: {COLORS['border']};")
+                separator.setFixedHeight(1)
                 self._task_layout.addWidget(separator)
             
             today_header = QLabel(f"📌 今日截止 ({len(today_tasks)})")
-            today_header_font = QFont(FONTS["family"], FONTS["size_medium"])
+            today_header_font = QFont(FONTS["family"], FONTS["size_small"])
             today_header_font.setBold(True)
             today_header.setFont(today_header_font)
             today_header.setStyleSheet(f"color: {COLORS['primary']};")
@@ -160,8 +163,10 @@ class TodayTasksPanel(QFrame):
                 self._task_layout.addWidget(task_widget)
         
         total_count = len(today_tasks) + len(expired_tasks)
-        self._count_label.setText(f"{total_count} 个任务")
+        self._count_label.setText(f"{total_count} 个")
         self._count_label.show()
+        
+        self._task_layout.addStretch()
     
     def _on_edit_task(self, task):
         from ui.dialogs import TaskDialog

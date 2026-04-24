@@ -208,23 +208,18 @@ class MainWindow(QMainWindow):
         
         self._add_task_btn = QPushButton("+ 添加任务")
         self._add_task_btn.setCursor(Qt.PointingHandCursor)
-        self._add_task_btn.setEnabled(False)
         self._add_task_btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {COLORS['primary']};
                 color: {COLORS['white']};
                 border: none;
-                border-radius: 6px;
-                padding: 8px 16px;
+                border-radius: 8px;
+                padding: 10px 20px;
                 font-size: {FONTS['size_normal']}px;
                 font-weight: bold;
             }}
             QPushButton:hover {{
                 background-color: #3651d4;
-            }}
-            QPushButton:disabled {{
-                background-color: {COLORS['border']};
-                color: {COLORS['text_muted']};
             }}
         """)
         self._add_task_btn.clicked.connect(self._on_add_task)
@@ -232,63 +227,84 @@ class MainWindow(QMainWindow):
         
         layout.addLayout(header_layout)
         
-        self._exam_info_frame = QFrame()
-        self._exam_info_frame.setStyleSheet(f"""
+        self._content_stack = QStackedWidget()
+        
+        self._middle_empty = EmptyStateWidget(
+            "📋",
+            "选择左侧考试开始复习",
+            "或点击「新建考试」添加你的第一个考试"
+        )
+        self._content_stack.addWidget(self._middle_empty)
+        
+        self._exam_detail_frame = QFrame()
+        self._exam_detail_frame.setStyleSheet(f"""
             QFrame {{
                 background-color: {COLORS['card_bg']};
-                border: 1px solid {COLORS['border']};
-                border-radius: 10px;
+                border: none;
+                border-radius: 12px;
             }}
         """)
-        self._exam_info_layout = QVBoxLayout(self._exam_info_frame)
-        self._exam_info_layout.setContentsMargins(16, 16, 16, 16)
-        self._exam_info_layout.setSpacing(8)
+        
+        detail_layout = QVBoxLayout(self._exam_detail_frame)
+        detail_layout.setContentsMargins(16, 16, 16, 16)
+        detail_layout.setSpacing(12)
+        
+        info_section = QWidget()
+        info_layout = QVBoxLayout(info_section)
+        info_layout.setContentsMargins(0, 0, 0, 0)
+        info_layout.setSpacing(6)
         
         self._exam_subject_label = QLabel()
         subject_font = QFont(FONTS["family"], FONTS["size_normal"])
         self._exam_subject_label.setFont(subject_font)
         self._exam_subject_label.setStyleSheet(f"color: {COLORS['text_muted']};")
-        self._exam_info_layout.addWidget(self._exam_subject_label)
+        info_layout.addWidget(self._exam_subject_label)
         
         self._exam_date_label = QLabel()
         date_font = QFont(FONTS["family"], FONTS["size_normal"])
         self._exam_date_label.setFont(date_font)
-        self._exam_info_layout.addWidget(self._exam_date_label)
+        info_layout.addWidget(self._exam_date_label)
         
         self._exam_score_label = QLabel()
         score_font = QFont(FONTS["family"], FONTS["size_normal"])
         self._exam_score_label.setFont(score_font)
         self._exam_score_label.setStyleSheet(f"color: {COLORS['primary']};")
-        self._exam_info_layout.addWidget(self._exam_score_label)
+        info_layout.addWidget(self._exam_score_label)
         
         self._exam_notes_label = QLabel()
         notes_font = QFont(FONTS["family"], FONTS["size_small"])
         self._exam_notes_label.setFont(notes_font)
         self._exam_notes_label.setStyleSheet(f"color: {COLORS['text_muted']};")
         self._exam_notes_label.setWordWrap(True)
-        self._exam_info_layout.addWidget(self._exam_notes_label)
+        info_layout.addWidget(self._exam_notes_label)
         
-        layout.addWidget(self._exam_info_frame)
+        detail_layout.addWidget(info_section)
         
-        tasks_header = QHBoxLayout()
-        tasks_header.setSpacing(8)
+        separator = QFrame()
+        separator.setFrameShape(QFrame.HLine)
+        separator.setStyleSheet(f"background-color: {COLORS['border']};")
+        separator.setFixedHeight(1)
+        detail_layout.addWidget(separator)
+        
+        tasks_header_layout = QHBoxLayout()
+        tasks_header_layout.setSpacing(8)
         
         tasks_title = QLabel("复习任务")
         tasks_title_font = QFont(FONTS["family"], FONTS["size_medium"])
         tasks_title_font.setBold(True)
         tasks_title.setFont(tasks_title_font)
         tasks_title.setStyleSheet(f"color: {COLORS['text']};")
-        tasks_header.addWidget(tasks_title)
+        tasks_header_layout.addWidget(tasks_title)
         
         self._tasks_count_label = QLabel()
         tasks_count_font = QFont(FONTS["family"], FONTS["size_small"])
         self._tasks_count_label.setFont(tasks_count_font)
         self._tasks_count_label.setStyleSheet(f"color: {COLORS['text_muted']};")
-        tasks_header.addWidget(self._tasks_count_label)
+        tasks_header_layout.addWidget(self._tasks_count_label)
         
-        tasks_header.addStretch()
+        tasks_header_layout.addStretch()
         
-        layout.addLayout(tasks_header)
+        detail_layout.addLayout(tasks_header_layout)
         
         self._tasks_scroll = QScrollArea()
         self._tasks_scroll.setWidgetResizable(True)
@@ -299,22 +315,25 @@ class MainWindow(QMainWindow):
         self._tasks_content = QWidget()
         self._tasks_layout = QVBoxLayout(self._tasks_content)
         self._tasks_layout.setContentsMargins(0, 0, 0, 0)
-        self._tasks_layout.setSpacing(12)
+        self._tasks_layout.setSpacing(10)
         self._tasks_layout.setAlignment(Qt.AlignTop)
         
         self._tasks_empty = EmptyStateWidget(
             "✅",
             "暂无任务",
-            "选择一个考试并添加复习任务",
-            parent=self._tasks_content
+            "点击上方「+ 添加任务」按钮添加复习任务"
         )
         self._tasks_empty.action_triggered.connect(self._on_add_task)
         self._tasks_layout.addWidget(self._tasks_empty)
         
         self._tasks_scroll.setWidget(self._tasks_content)
-        layout.addWidget(self._tasks_scroll, 1)
+        detail_layout.addWidget(self._tasks_scroll, 1)
         
-        self._exam_info_frame.hide()
+        self._content_stack.addWidget(self._exam_detail_frame)
+        
+        layout.addWidget(self._content_stack, 1)
+        
+        self._content_stack.setCurrentWidget(self._middle_empty)
         
         return panel
     
@@ -385,11 +404,8 @@ class MainWindow(QMainWindow):
     
     def _refresh_tasks_list(self):
         if not self._selected_exam_id:
-            self._exam_info_frame.hide()
+            self._content_stack.setCurrentWidget(self._middle_empty)
             self._exam_title_label.setText("选择一个考试查看详情")
-            self._add_task_btn.setEnabled(False)
-            self._tasks_empty.show()
-            self._tasks_count_label.setText("")
             return
         
         exam = self._data_manager.get_exam(self._selected_exam_id)
@@ -406,8 +422,7 @@ class MainWindow(QMainWindow):
         tasks = self._data_manager.get_tasks_by_exam(self._selected_exam_id)
         
         self._exam_title_label.setText(exam.name)
-        self._add_task_btn.setEnabled(True)
-        self._exam_info_frame.show()
+        self._content_stack.setCurrentWidget(self._exam_detail_frame)
         
         self._exam_subject_label.setText(f"📚 科目: {exam.subject}")
         
@@ -545,6 +560,19 @@ class MainWindow(QMainWindow):
     
     def _on_add_task(self):
         if not self._selected_exam_id:
+            exams = self._data_manager.get_all_exams()
+            if not exams:
+                QMessageBox.information(
+                    self,
+                    "提示",
+                    "请先创建一个考试，然后才能添加复习任务。\n\n点击左侧「新建考试」按钮开始吧！"
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    "提示",
+                    "请先在左侧选择一个考试，然后再添加任务。"
+                )
             return
         
         exam = self._data_manager.get_exam(self._selected_exam_id)

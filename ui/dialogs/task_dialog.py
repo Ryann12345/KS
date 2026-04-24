@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt, QDate, pyqtSignal
 from PyQt5.QtGui import QFont
-from config import COLORS, FONTS, DATE_FORMAT, PRIORITY_MAP
+from config import COLORS, FONTS, DATE_FORMAT, QT_DATE_FORMAT, PRIORITY_MAP
 from data_manager import Task, Exam
 
 
@@ -274,7 +274,7 @@ class TaskDialog(QDialog):
     def _load_task_data(self):
         if self._task:
             self.name_input.setText(self._task.name)
-            deadline_date = QDate.fromString(self._task.deadline, DATE_FORMAT)
+            deadline_date = QDate.fromString(self._task.deadline, QT_DATE_FORMAT)
             if deadline_date.isValid():
                 self.deadline_input.setDate(deadline_date)
             
@@ -320,7 +320,7 @@ class TaskDialog(QDialog):
         task_data = {
             "exam_id": exam_id,
             "name": self.name_input.text().strip(),
-            "deadline": self.deadline_input.date().toString(DATE_FORMAT),
+            "deadline": self.deadline_input.date().toString(QT_DATE_FORMAT),
             "priority": self.priority_combo.currentData(),
             "estimated_hours": self.hours_input.value(),
             "notes": self.notes_input.toPlainText().strip()
